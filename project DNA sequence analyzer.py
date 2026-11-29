@@ -4,11 +4,6 @@ Created on Sun Nov 29 19:16:48 2026
 
 @author: dell
 """
-class DNASequence:
-    def __init__(self, seq_id, bases):
-        self.seq_id = seq_id
-        self.bases = bases
-
     def base_counts(self):
         counts = {"A": 0, "C": 0, "G": 0, "T": 0}
         for base in self.bases:
@@ -21,17 +16,6 @@ class DNASequence:
         counts = self.base_counts()
         gc_total = counts["G"] + counts["C"]
         return 100 * gc_total / self.length()
-
-    def to_dict(self):
-        record = {}
-        record["seq_id"] = self.seq_id
-        record["bases"] = self.bases
-        return record
-
-
-class SequenceCollection:
-    def __init__(self):
-        self.sequences = {}
 
     def add_sequence(self, seq_id, text):
         seq_id = seq_id.strip().upper()
@@ -49,17 +33,16 @@ class SequenceCollection:
         sequence = self.find(seq_id)
         if sequence is None:
             return False, f"Unknown sequence ID: {seq_id.strip().upper()}.", {}
-        stats = {"length": sequence.length(),
+        stats = {
+            "length": sequence.length(),
             "counts": sequence.base_counts(),
-            "gc_percent": sequence.gc_percent(),}
+            "gc_percent": sequence.gc_percent(),
+        }
         return True, f"Statistics for {sequence.seq_id}.", stats
 
     def summary(self):
-        result = {"count": 0,
-            "total_length": 0,
-            "average_gc": 0.0,
-            "longest_id": None,
-            "highest_gc_id": None,}
+        result = {"count": 0, "total_length": 0, "average_gc": 0.0,
+                  "longest_id": None, "highest_gc_id": None}
         gc_sum = 0.0
         best_gc = -1.0
         longest = -1
@@ -101,12 +84,12 @@ def stats_menu(collection):
     show_sequence_list(collection)
     seq_id = read_text("Sequence ID (press Enter for a summary of all): ")
     if seq_id == "":
-        summary_data = collection.summary()
-        print(f"Sequences: {summary_data['count']}")
-        print(f"Total length: {summary_data['total_length']} bases")
-        print(f"Average GC: {summary_data['average_gc']:.2f}%")
-        print(f"Longest sequence: {summary_data['longest_id']}")
-        print(f"Highest GC%: {summary_data['highest_gc_id']}")
+        summary = collection.summary()
+        print(f"Sequences: {summary['count']}")
+        print(f"Total length: {summary['total_length']} bases")
+        print(f"Average GC: {summary['average_gc']:.2f}%")
+        print(f"Longest sequence: {summary['longest_id']}")
+        print(f"Highest GC%: {summary['highest_gc_id']}")
         return
     ok, message, stats = collection.statistics(seq_id)
     if not ok:
