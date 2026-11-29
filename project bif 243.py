@@ -1,11 +1,11 @@
-
-    def find_pattern(self, pattern):
+def find_pattern(self, pattern):
         positions = []
-        size = len(pattern)
+        clean_pattern = pattern.strip().upper()
+        size = len(clean_pattern)
         if size == 0 or size > len(self.bases):
             return positions
         for start in range(len(self.bases) - size + 1):
-            if self.bases[start:start + size] == pattern:
+            if self.bases[start:start + size] == clean_pattern:
                 positions.append(start)
         return positions
 
@@ -13,13 +13,14 @@
         pairs = {"A": "T", "T": "A", "C": "G", "G": "C"}
         result = ""
         for base in reversed(self.bases):
-            result = result + pairs[base]
+            if base in pairs:
+                result = result + pairs[base]
         return result
 
 
 class SequenceCollection:
     def search_pattern(self, pattern, seq_id=""):
-        pattern, error = check_dna(pattern)
+        clean_pattern, error = check_dna(pattern)
         if error != "":
             return False, "Pattern: " + error, {}
         if seq_id.strip() == "":
@@ -33,10 +34,10 @@ class SequenceCollection:
             targets = [sequence]
         matches = {}
         for sequence in targets:
-            positions = sequence.find_pattern(pattern)
+            positions = sequence.find_pattern(clean_pattern)
             if len(positions) > 0:
                 matches[sequence.seq_id] = positions
-        return True, f"Searched {len(targets)} sequence(s) for {pattern}.", matches
+        return True, f"Searched {len(targets)} sequence(s) for {clean_pattern}.", matches
 
     def reverse_complement_of(self, seq_id):
         sequence = self.find(seq_id)
@@ -45,41 +46,42 @@ class SequenceCollection:
         return True, f"Reverse complement of {sequence.seq_id}.", sequence.reverse_complement()
 
     def save_to_file(self, filename):
-        records = []
-        for sequence in self.list_sequences():
-            records.append(sequence.to_dict())
         try:
-            with open(filename, "w") as file:
-                json.dump(records, file, indent=2)
+            file = open(filename, "w")
+            count = 0
+            for sequence in self.list_sequences():
+                file.write(sequence.seq_id + ":" + sequence.bases + "\n")
+                count = count + 1
+            file.close()
         except OSError:
             return False, f"Could not write to {filename}."
-        return True, f"Saved {len(records)} sequence(s) to {filename}."
+        return True, f"Saved {count} sequence(s) to {filename}."
 
     def load_from_file(self, filename):
-        if not os.path.exists(filename):
-            return False, f"File {filename} was not found. Nothing was loaded."
         try:
-            with open(filename, "r") as file:
-                data = json.load(file)
-        except (OSError, ValueError):
-            return False, f"File {filename} could not be read. Nothing was loaded."
-        if not isinstance(data, list):
-            return False, "File format is wrong. Nothing was loaded."
+            file = open(filename, "r")
+        except OSError:
+            return False, f"File {filename} was not found. Nothing was loaded."
+
+        lines = file.readlines()
+        file.close()
 
         loaded = {}
-        for record in data:
-            try:
-                seq_id = str(record["seq_id"]).strip().upper()
-                text = str(record["bases"])
-            except (KeyError, TypeError):
-                return False, "A record is incomplete or invalid. Nothing was loaded."
-            bases, error = check_dna(text)
-            if seq_id == "" or error != "":
-                fallback_id = seq_id if seq_id != "" else "?"
-                return False, f"Record {fallback_id} has invalid values. Nothing was loaded."
-            if seq_id in loaded:
-                return False, f"Duplicate ID {seq_id} in file. Nothing was loaded."
-            loaded[seq_id] = DNASequence(seq_id, bases)
+        for line in lines:
+            clean = line.strip()
+            if clean != "":
+                parts = clean.split(":")
+                if len(parts) != 2:
+                    return False, "File format is wrong. Nothing was loaded."
+                seq_id = parts[0].strip().upper()
+                text = parts[1].strip()
+                bases, error = check_dna(text)
+                if seq_id == "" or error != "":
+                    fallback_id = seq_id if seq_id != "" else "?"
+                    return False, f"Record {fallback_id} has invalid values. Nothing was loaded."
+                if seq_id in loaded:
+                    return False, f"Duplicate ID {seq_id} in file. Nothing was loaded."
+                loaded[seq_id] = DNASequence(seq_id, bases)
 
         self.sequences = loaded
         return True, f"Loaded {len(loaded)} sequence(s) from {filename}."
