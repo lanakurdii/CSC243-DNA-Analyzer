@@ -148,12 +148,12 @@ def stats_menu(collection):
     show_sequence_list(collection)
     seq_id = read_text("Sequence ID (press Enter for a summary of all): ")
     if seq_id == "":
-        summary_data = collection.summary()
-        print(f"Sequences: {summary_data['count']}")
-        print(f"Total length: {summary_data['total_length']} bases")
-        print(f"Average GC: {summary_data['average_gc']:.2f}%")
-        print(f"Longest sequence: {summary_data['longest_id']}")
-        print(f"Highest GC%: {summary_data['highest_gc_id']}")
+        summary = collection.summary()
+        print(f"Sequences: {summary['count']}")
+        print(f"Total length: {summary['total_length']} bases")
+        print(f"Average GC: {summary['average_gc']:.2f}%")
+        print(f"Longest sequence: {summary['longest_id']}")
+        print(f"Highest GC%: {summary['highest_gc_id']}")
         return
     ok, message, stats = collection.statistics(seq_id)
     if not ok:

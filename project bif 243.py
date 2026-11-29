@@ -1,10 +1,4 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Sun Nov 29 19:12:08 2026
 
-@author: User
-"""
-class DNASequence:
     def find_pattern(self, pattern):
         positions = []
         size = len(pattern)
