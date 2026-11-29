@@ -4,7 +4,6 @@ Created on Sun Nov 29 19:16:48 2026
 
 @author: dell
 """
-
 class DNASequence:
     def __init__(self, seq_id, bases):
         self.seq_id = seq_id
@@ -50,11 +49,9 @@ class SequenceCollection:
         sequence = self.find(seq_id)
         if sequence is None:
             return False, f"Unknown sequence ID: {seq_id.strip().upper()}.", {}
-        stats = {
-            "length": sequence.length(),
+        stats = {"length": sequence.length(),
             "counts": sequence.base_counts(),
-            "gc_percent": sequence.gc_percent(),
-        }
+            "gc_percent": sequence.gc_percent(),}
         return True, f"Statistics for {sequence.seq_id}.", stats
 
     def summary(self):
@@ -62,7 +59,7 @@ class SequenceCollection:
             "total_length": 0,
             "average_gc": 0.0,
             "longest_id": None,
-            "highest_gc_id": None, }
+            "highest_gc_id": None,}
         gc_sum = 0.0
         best_gc = -1.0
         longest = -1
