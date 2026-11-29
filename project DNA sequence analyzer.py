@@ -58,13 +58,11 @@ class SequenceCollection:
         return True, f"Statistics for {sequence.seq_id}.", stats
 
     def summary(self):
-        result = {
-            "count": 0,
+        result = {"count": 0,
             "total_length": 0,
             "average_gc": 0.0,
             "longest_id": None,
-            "highest_gc_id": None,
-        }
+            "highest_gc_id": None, }
         gc_sum = 0.0
         best_gc = -1.0
         longest = -1
