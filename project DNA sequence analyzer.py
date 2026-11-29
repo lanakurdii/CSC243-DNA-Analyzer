@@ -4,10 +4,45 @@ Created on Sun Nov 29 19:16:48 2026
 
 @author: dell
 """
+ def read_text(prompt):
+    return input(prompt).strip()
+
+
+def ask_retry():
+    answer = input("Try again? (y/n): ").strip().lower()
+    return answer == "y" or answer == "yes"
+
+
+def check_dna(text):
+    cleaned = text.strip().upper()
+    if cleaned == "":
+        return "", "DNA sequence cannot be empty."
+    valid_bases = ["A", "C", "G", "T"]
+    for ch in cleaned:
+        if ch not in valid_bases:
+            return "", f"Invalid base '{ch}'. Only A, C, G, T are allowed."
+    return cleaned, ""
+
+
+def show_sequence_list(collection):
+    print("Stored sequences:")
+    for seq in collection.list_sequences():
+        print(f"- {seq.seq_id} ({seq.length()} bases)")
+
+
+class DNASequence:
+    def __init__(self, seq_id, bases):
+        self.seq_id = seq_id
+        self.bases = bases
+
+    def length(self):
+        return len(self.bases)
+
     def base_counts(self):
         counts = {"A": 0, "C": 0, "G": 0, "T": 0}
         for base in self.bases:
-            counts[base] = counts[base] + 1
+            if base in counts:
+                counts[base] = counts[base] + 1
         return counts
 
     def gc_percent(self):
@@ -17,17 +52,40 @@ Created on Sun Nov 29 19:16:48 2026
         gc_total = counts["G"] + counts["C"]
         return 100 * gc_total / self.length()
 
+    def to_dict(self):
+        record = {}
+        record["seq_id"] = self.seq_id
+        record["bases"] = self.bases
+        return record
+
+
+class SequenceCollection:
+    def __init__(self):
+        self.sequences = {}
+
+    def find(self, seq_id):
+        key = seq_id.strip().upper()
+        if key in self.sequences:
+            return self.sequences[key]
+        return None
+
+    def list_sequences(self):
+        items = []
+        for seq in self.sequences.values():
+            items.append(seq)
+        return items
+
     def add_sequence(self, seq_id, text):
-        seq_id = seq_id.strip().upper()
-        if seq_id == "":
+        clean_id = seq_id.strip().upper()
+        if clean_id == "":
             return False, "Sequence ID cannot be empty."
-        if seq_id in self.sequences:
-            return False, f"Sequence ID {seq_id} already exists."
+        if clean_id in self.sequences:
+            return False, f"Sequence ID {clean_id} already exists."
         bases, error = check_dna(text)
         if error != "":
             return False, error
-        self.sequences[seq_id] = DNASequence(seq_id, bases)
-        return True, f"Added sequence {seq_id} ({len(bases)} bases)."
+        self.sequences[clean_id] = DNASequence(clean_id, bases)
+        return True, f"Added sequence {clean_id} ({len(bases)} bases)."
 
     def statistics(self, seq_id):
         sequence = self.find(seq_id)
@@ -41,18 +99,24 @@ Created on Sun Nov 29 19:16:48 2026
         return True, f"Statistics for {sequence.seq_id}.", stats
 
     def summary(self):
-        result = {"count": 0, "total_length": 0, "average_gc": 0.0,
-                  "longest_id": None, "highest_gc_id": None}
+        result = {
+            "count": 0,
+            "total_length": 0,
+            "average_gc": 0.0,
+            "longest_id": None,
+            "highest_gc_id": None,
+        }
         gc_sum = 0.0
         best_gc = -1.0
         longest = -1
         for sequence in self.list_sequences():
             result["count"] = result["count"] + 1
-            result["total_length"] = result["total_length"] + sequence.length()
+            seq_len = sequence.length()
+            result["total_length"] = result["total_length"] + seq_len
             gc = sequence.gc_percent()
             gc_sum = gc_sum + gc
-            if sequence.length() > longest:
-                longest = sequence.length()
+            if seq_len > longest:
+                longest = seq_len
                 result["longest_id"] = sequence.seq_id
             if gc > best_gc:
                 best_gc = gc
