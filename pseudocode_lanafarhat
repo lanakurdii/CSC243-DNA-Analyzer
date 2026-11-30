@@ -1,0 +1,21 @@
+FUNCTION add_sequence(seq_id, text)
+    clean_id <- remove outer spaces from seq_id and convert to uppercase
+
+    IF clean_id is empty THEN
+        RETURN False, "Sequence ID cannot be empty."
+    END IF
+
+    IF clean_id is already a key in the collection THEN
+        RETURN False, "Sequence ID already exists."
+    END IF
+
+    bases, error <- check_dna(text)
+      
+    IF error is not empty THEN
+        RETURN False, error
+    END IF
+
+    create a new DNASequence(clean_id, bases)
+    store it in the collection under clean_id
+    RETURN True, "Added sequence" with the number of bases
+END FUNCTION
