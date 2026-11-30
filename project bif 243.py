@@ -18,7 +18,6 @@ def find_pattern(self, pattern):
         return result
 
 
-class SequenceCollection:
     def search_pattern(self, pattern, seq_id=""):
         clean_pattern, error = check_dna(pattern)
         if error != "":
@@ -79,11 +78,12 @@ class SequenceCollection:
                 if seq_id == "" or error != "":
                     fallback_id = seq_id if seq_id != "" else "?"
                     return False, f"Record {fallback_id} has invalid values. Nothing was loaded."
-                if seq_id in loaded:
-                    return False, f"Duplicate ID {seq_id} in file. Nothing was loaded."
+                if seq_id in self.sequences or seq_id in loaded:
+                    return False, f"Duplicate ID {seq_id}. Nothing was loaded."
                 loaded[seq_id] = DNASequence(seq_id, bases)
 
-        self.sequences = loaded
+        for key in loaded:
+            self.sequences[key] = loaded[key]
         return True, f"Loaded {len(loaded)} sequence(s) from {filename}."
 
 
